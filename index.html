@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Snailmates</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#ff9fb8"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffdbe1,#1f0d29);--card:light-dark(#fffafa,#321840);--ink:light-dark(#4b1232,#ffe9ee);--soft:light-dark(#8a4a68,#d3a8c4);--line:light-dark(#f6bfca,#573066);--a:light-dark(#ff6a55,#ff7d69);--b:light-dark(#35b3bd,#4cc6d0);--ta:light-dark(#ffe0da,#5a2438);--tb:light-dark(#d3f3f4,#1f4456);--sun:light-dark(#ffe27a,#ffeeb8);--grass:light-dark(#a8d86e,#3c6b45);--grass2:light-dark(#93c95c,#325c3c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Grandstander,Nunito,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:28px}h3{font-size:19px}p{margin:0}
+.wrap{max-width:1120px;margin:auto;padding-inline:max(16px,3vw)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:var(--ink);color:var(--card);font-weight:800;cursor:pointer}
+button.q{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button:disabled{opacity:.45;cursor:default}
+input,select{min-height:46px;width:100%;padding:8px 14px;border:2px solid var(--line);border-radius:16px;background:var(--card)}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+[hidden]{display:none!important}
+.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.scene{position:relative;overflow:hidden;background:linear-gradient(light-dark(#ff9fb8,#2a1145),light-dark(#ffd9a8,#8a3a6a) 75%)}
+.scene>svg{position:absolute;inset:0;width:100%;height:calc(100% - 208px)}
+.top{position:relative;display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:flex-start;padding-block:26px 120px}
+.top h1{font-size:clamp(36px,7vw,52px)}.top p{font-weight:700;margin-top:8px;width:fit-content;background:var(--card);border-radius:18px;padding:4px 14px}
+.top button{background:var(--card);color:var(--ink)}
+.track{position:relative;background:linear-gradient(var(--grass) 50%,var(--grass2) 50%)}
+.lane{height:104px;position:relative}
+.run{position:absolute;inset:0 96px 0 0}
+.run i{position:absolute;bottom:12px;width:10px;height:6px;border-radius:9px;background:var(--card);opacity:.6}
+.snail{position:absolute;bottom:10px;width:88px;transition:left 1.1s cubic-bezier(.3,1.3,.5,1)}
+.snail svg{display:block;width:100%}
+.hop svg{animation:hop .5s 3}@keyframes hop{50%{transform:translateY(-14px) rotate(-5deg)}}
+.tag{position:absolute;bottom:calc(100% - 6px);white-space:nowrap;background:var(--card);border-radius:99px;padding:1px 12px;font:800 16px/1.6 Grandstander,sans-serif}
+.cake{position:absolute;right:max(8px,calc(50vw - 560px));bottom:34px;width:92px;z-index:1}
+</style>
+<header class="scene">
+<svg viewBox="0 88 1200 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle cx="700" cy="210" r="120" fill="var(--sun)" opacity=".35"/><circle cx="700" cy="210" r="84" fill="var(--sun)"/>
+<g fill="light-dark(#fff3f0,#6d3a7a)" opacity=".85"><path d="M430 150q6-30 38-26 14-30 48-18 30-6 34 24 26 2 22 20z"/><path d="M850 110q4-22 30-20 14-24 42-12 26-2 28 18 20 2 16 14z"/><path d="M120 190q4-20 26-18 12-20 36-10 22-2 24 16 18 0 14 12z"/></g>
+<path d="M0 270q180-110 390-20 200-120 420-10 190-90 390 10v210H0z" fill="light-dark(#fb9db0,#5b2464)"/>
+<path d="M0 320q240-100 480-20 260-90 460-10 150-50 260-10v180H0z" fill="light-dark(#ee7391,#431a50)"/>
+<g fill="light-dark(#c94a72,#2f1140)"><path d="M180 300q-34-50 0-92 34 42 0 92zM214 304q-24-36 0-66 24 30 0 66zM1010 300q-34-50 0-92 34 42 0 92zM1048 304q-24-36 0-66 24 30 0 66z"/></g>
+</svg>
+<div class="wrap top"><div><h1>Snailmates</h1><p id="sub">Jia and Rumm</p></div><button id="who" hidden></button></div>
+<div class="track"><div class="wrap" id="lanes"></div>
+<svg class="cake" viewBox="0 0 100 130" aria-label="Finish line cake" role="img"><ellipse cx="50" cy="122" rx="46" ry="7" fill="#4b1232" opacity=".2"/><path d="M50 40V6" stroke="#4b1232" stroke-width="3"/><path d="M50 6l30 9-30 10z" fill="#ff6a55"/><rect x="24" y="44" width="52" height="34" rx="8" fill="#ffc6d3"/><path d="M62 44h6a8 8 0 0 1 8 8v26H62z" fill="#f7a3b8"/><path d="M24 54q0-12 12-12h28q12 0 12 12-4 9-9 0-4 12-9 0-4 8-8 0-5 13-9 0-4 9-8 0-5 8-9 0z" fill="#fffafa"/><rect x="8" y="76" width="84" height="44" rx="10" fill="#ffe27a"/><path d="M74 76h8a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10h-8z" fill="#f5c84e"/><path d="M8 88q0-12 12-12h60q12 0 12 12-6 10-12 0-6 14-12 0-6 10-12 0-6 15-12 0-6 10-12 0-6 13-12 0-6 9-12 0z" fill="#fffafa"/><g fill="#ff6a55"><circle cx="36" cy="40" r="6"/><circle cx="63" cy="40" r="6"/></g></svg></div>
+</header>
+
+<style>
+main{padding-block:28px 64px}
+
+.note{background:var(--sun);color:#4b1232;border-radius:20px;padding:14px 20px;font-weight:700;margin-bottom:20px}
+#win{background:var(--sun);color:#4b1232;border-radius:28px;padding:26px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-bottom:28px}
+#win button{background:#4b1232;color:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:start}
+.seat{background:var(--card);border-radius:28px;padding:22px;display:grid;gap:12px;justify-items:center;text-align:center}
+.seat svg{width:130px}
+.prizes label{font-weight:800;display:block;margin-bottom:6px}
+.prizes .two{margin-top:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+nav a{min-height:46px;display:flex;align-items:center;padding:8px 18px;border-radius:99px;background:var(--card);color:var(--ink);font-weight:800;text-decoration:none}
+nav a[aria-current]{background:var(--ink);color:var(--card)}
+[data-v=add-tasks] #addc{order:-2}[data-v=add-tasks] #refc{order:-1}
+body:not([data-v=this-week]) .track{display:none}
+body:not([data-v=this-week]) .scene>svg{height:100%}
+body:not([data-v=this-week]) .top{padding-block:22px 40px}
+nav svg{display:none}
+</style>
+<main class="wrap">
+<p class="note" id="note" role="status" hidden></p>
+<div id="join" hidden><h2>Which snail are you?</h2><p class="soft" style="margin:8px 0 18px">Pick once on each device.</p><div class="two" id="seats"></div></div>
+<div id="game" hidden>
+<nav id="nav" aria-label="Pages"><a href="#this-week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>This week</a><a href="#add-tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add tasks</a><a href="#goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h13l-3 4.500 3 4.500H5"/></svg>Goals</a><a href="#prizes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4.500S10 2 12 7c2-5 5-4 5-2.500S15 7 12 7"/></svg>Prizes</a><a href="#history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg>History</a></nav>
+<div id="win" hidden><div><h2 id="winh"></h2><p id="winp" style="margin-top:6px"></p></div><button id="next"></button></div>
+
+<style>
+.week{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.week div:last-child{display:flex;gap:8px}
+.col{border-radius:28px;padding:22px;background:var(--card)}
+.col .soft{margin:4px 0 14px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.t{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:10px 12px;border-radius:20px;background:var(--c)}
+li.t b{overflow-wrap:anywhere;line-height:1.3}li.t small{font-size:13px;display:block;font-weight:500}
+li.t.done b span{text-decoration:line-through;text-decoration-thickness:2px}
+.tick{width:44px;height:44px;padding:0;display:grid;place-items:center;background:var(--card);box-shadow:inset 0 0 0 3px var(--ink);color:var(--ink)}
+.done .tick{background:var(--ink);color:var(--card)}
+.tick svg{width:22px}.tick:not(button){border-radius:99px}
+.pts{font:800 22px/1 Grandstander,sans-serif}
+.act{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px 14px}
+.act button{background:none;color:inherit;padding:0;min-height:40px;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.empty{padding:18px;border:2px dashed var(--line);border-radius:20px;text-align:center}
+#add{display:grid;gap:16px}
+.go{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:14px;border-radius:99px;background:var(--ink);color:var(--card);font-weight:800;text-decoration:none}
+#add label{font-weight:800}
+.chips{display:grid;grid-template-columns:repeat(4,1fr) 1.4fr;gap:6px;max-width:400px}.chips button{min-width:0;padding:8px 0}
+.chips button[aria-pressed=true]{background:var(--sun);color:#4b1232;box-shadow:inset 0 0 0 3px #4b1232}
+.chips input{width:100%;padding:8px 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.older{margin:20px 0 10px}
+</style>
+<div class="week" data-on="this-week add-tasks"><div><h2 id="wk"></h2><p class="soft" id="wkd"></p></div><div><button class="q" id="prev" aria-label="Previous week">Back</button><button class="q" id="now">This week</button><button class="q" id="nxt" aria-label="Next week">Next</button></div></div>
+<div class="two" data-on="this-week add-tasks">
+<div class="col" data-on="this-week"><h2 id="mh">Your tasks</h2><p class="soft" id="mc"></p><div id="mine"></div></div>
+<div class="col"><h2 id="th">Their tasks</h2><p class="soft" id="tc"></p><div id="theirs"></div><a class="go" id="go" href="#add-tasks" data-on="this-week">Add a task</a></div>
+<div class="col" id="addc" data-on="add-tasks"><h2 id="txl">New task</h2><p class="soft" id="left"></p><p class="empty" id="past" hidden>That week is over. Go to this week or a later one to add tasks.</p>
+<div class="from" id="from" hidden><span></span><button type="button" id="unfrom">Clear</button></div>
+<form id="add"><div><label for="txt">What is the task?</label><input id="txt" maxlength="140" autocomplete="off" placeholder="Cook dinner on Thursday" style="margin-top:6px"></div>
+<div><label for="pts">Points</label><div class="chips" style="margin-top:6px" id="chips"><button type="button" class="q" data-p="5">5</button><button type="button" class="q" data-p="10">10</button><button type="button" class="q" data-p="15">15</button><button type="button" class="q" data-p="20">20</button><input id="pts" type="number" min="1" max="100" inputmode="numeric" value="10"></div><p class="soft" style="margin:6px 0 0;font-size:14px">5 for a quick one, 10 for real effort, more for the big stuff.</p></div>
+<div class="row"><button id="save">Give task</button><button type="button" class="q" id="idea">Suggest one</button><button type="button" class="q" id="cancel" hidden>Cancel</button></div></form></div>
+<div class="col" id="refc" data-on="add-tasks"><h2 id="rh">Goals</h2><p class="soft">Pick one and turn it into a task.</p><div id="ref"></div></div>
+</div>
+<div class="two" data-on="goals">
+<div class="col"><h2>Your goals</h2><p class="soft" id="gs"></p>
+<form class="gf" id="gf"><label for="gtxt" id="gl">What are you aiming for?</label><input id="gtxt" maxlength="140" autocomplete="off" placeholder="Run 5 km without stopping"><div class="row"><button id="gsave">Add goal</button><button type="button" class="q" id="gcancel" hidden>Cancel</button></div></form><div id="gmine"></div></div>
+<div class="col"><h2 id="gth"></h2><p class="soft">Use these as ideas for the tasks you give.</p><div id="gtheirs"></div></div>
+</div>
+
+<section class="prizes" data-on="prizes"><h2>What the winner gets</h2><div class="two">
+<div><label for="pa" id="pla"></label><input id="pa" maxlength="120" placeholder="Breakfast in bed"></div>
+<div><label for="pb" id="plb"></label><input id="pb" maxlength="120" placeholder="Picks the next date night"></div>
+<div><label for="tg">Points to win this round</label><select id="tg"><option>50</option><option selected>100</option><option>150</option><option>200</option></select></div></div></section>
+
+<style>
+.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+.tot div{border-radius:24px;padding:18px;background:var(--c)}.tot strong{display:block;font:800 40px/1.1 Grandstander,sans-serif}
+.rounds{display:grid;gap:10px;margin:0 0 22px}
+.rounds>div{background:var(--sun);color:#4b1232;border-radius:20px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.rounds button{background:#4b1232;color:#fff}
+.find{display:grid;grid-template-columns:1fr minmax(120px,190px);gap:10px;margin-bottom:18px}
+.wkb{background:var(--card);border-radius:24px;padding:18px;margin-bottom:14px}
+.wkb header{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;margin-bottom:8px}
+.log{display:grid;grid-template-columns:12px 1fr auto;gap:12px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+.log i{width:12px;height:12px;border-radius:9px;background:var(--c);margin-top:6px}
+.log span{overflow-wrap:anywhere}.log small{display:block;font-size:13px;color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--card);border-radius:24px;padding:8px 10px 8px 20px;display:flex;gap:12px;align-items:center;font-weight:700;z-index:9;max-width:calc(100vw - 32px);width:max-content;min-height:48px}
+#toast button{background:var(--card);color:var(--ink)}
+.bit{position:fixed;width:12px;height:12px;border-radius:4px;z-index:8;pointer-events:none}
+.goal{display:grid;gap:2px 12px;padding:12px 16px;border-radius:20px;background:var(--c)}
+.goal b{overflow-wrap:anywhere;line-height:1.3}.goal small{font-size:13px}.goal.got b{text-decoration:line-through}
+.goal .act{grid-column:auto}
+.use{justify-self:start;margin-top:8px;background:var(--card);color:var(--ink)}
+.gf{display:grid;gap:10px;margin-bottom:18px}.gf label{font-weight:800}
+.from{margin-bottom:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--sun);color:#4b1232;border-radius:16px;padding:4px 6px 4px 14px;font-weight:700}
+.from span{overflow-wrap:anywhere}.from button{background:#4b1232;color:#fff;padding:6px 14px}
+@media(max-width:640px){
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+main{padding-block:20px 24px}
+.top,body:not([data-v=this-week]) .top{flex-wrap:nowrap;gap:12px;padding-block:calc(16px + env(safe-area-inset-top,0px)) 20px}
+body[data-v=this-week] .top{padding-bottom:64px}
+.top h1{font-size:32px}.top p{font-size:14px;line-height:1.35}.top button{flex:none;padding:8px 14px;font-size:15px}.lg{display:none}
+.lane{height:88px}.snail{width:74px;bottom:8px}.tag{font-size:15px}.cake{width:76px;bottom:32px}.run{right:78px}
+body[data-v=this-week] .scene>svg{height:calc(100% - 176px)}
+nav{position:fixed;z-index:7;left:0;right:0;bottom:0;margin:0;gap:0;flex-wrap:nowrap;background:var(--card);border-top:2px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav a,nav a[aria-current]{flex:1;flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:4px 0;border-radius:18px;font-size:13px;line-height:1.2;white-space:nowrap;background:none;color:var(--soft)}
+nav a[aria-current]{background:var(--sun);color:#4b1232}
+nav svg{display:block;width:24px}
+h2{font-size:24px}.col{padding:18px 16px;border-radius:24px}.two{gap:14px}
+.week{flex-wrap:nowrap;margin-bottom:14px}.week button{padding:8px 13px;font-size:15px}#now:disabled{display:none}
+#toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+#save,#gsave{flex:1}
+.tot{gap:10px}.tot div{padding:14px;font-size:14px}.tot strong{font-size:34px}
+}
+</style>
+<section data-on="history"><h2>History</h2><div class="tot" id="tot"></div><div class="rounds" id="rounds"></div>
+<div class="find"><input id="q" type="search" placeholder="Search past tasks" aria-label="Search past tasks"><select id="f" aria-label="Filter by player"><option value="">Everyone</option><option value="a">Jia</option><option value="b">Rumm</option></select></div>
+<div id="log"></div><button class="q" id="more" hidden>Show older weeks</button></section>
+</div></main>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<script>window.SNAIL_EXTERNAL=new Promise(r=>window.SNAIL_GO=r)</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=s=>new Date(s+'T12:00');
+const monday=(d=new Date())=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)};
+const shift=(w,n)=>{const d=day(w);d.setDate(d.getDate()+7*n);return iso(d)};
+const fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const span=w=>{const e=day(w);e.setDate(e.getDate()+6);return fmt(day(w))+' to '+fmt(e)};
+const other=s=>s==='a'?'b':'a';
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5L19 7"/></svg>';
+const IDEAS=[['Make me chai without being asked',5],['Send me a song that made you think of me',5],['Tidy one messy drawer',5],['Take a 30 minute walk, no phone',10],['Cook something you have never made',15],['Write me a note on actual paper',10],['Read 30 pages of a book',10],['Plan our next date, start to finish',15],['Clear out your inbox',10],['Drink 3 litres of water in a day',5],['Finish the errand you keep postponing',20],['Learn to make my favourite dessert',20]];
+const snail=s=>{const [c,d,l]=s==='a'?['#ff6a55','#dd4638','#ffb3a4']:['#35b3bd','#1d8894','#a5e6e8'];return `<svg viewBox="0 0 122 90" aria-hidden="true"><ellipse cx="60" cy="85" rx="54" ry="4" fill="#4b1232" opacity=".18"/><path d="M92 40L86 17M103 40l6-22" stroke="#f3b98f" stroke-width="5" stroke-linecap="round"/><path d="M5 82q-2-9 14-10l50-3q12-2 13-17 1-19 16-19 15 1 14 21-2 30-28 31H12q-7 0-7-3z" fill="#ffd3ae"/><path d="M5 82q40-2 78-4 20-3 28-20-3 27-27 27H12q-7 0-7-3z" fill="#f3b98f"/><circle cx="46" cy="43" r="33" fill="${c}"/><path d="M75 27A33 33 0 0 1 18 60q42 10 57-33z" fill="${d}"/><path d="M46 44q6-7 11 1 3 13-12 14-18-1-17-18 3-20 23-19 20 3 20 22" fill="none" stroke="${l}" stroke-width="6" stroke-linecap="round"/><circle cx="86" cy="15" r="6.5" fill="#fff"/><circle cx="109" cy="16" r="6.5" fill="#fff"/><circle cx="88" cy="15" r="3.4" fill="#4b1232"/><circle cx="111" cy="16" r="3.4" fill="#4b1232"/><path d="M96 53q5 6 10 0" fill="none" stroke="#4b1232" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="57" r="4" fill="#ff8f9f" opacity=".8"/></svg>`};
+$('lanes').innerHTML=['a','b'].map(s=>`<div class="lane"><div class="run">${[...Array(11)].map((_,i)=>`<i style="left:calc((100% - 10px)*${i/10})"></i>`).join('')}<div class="snail" id="s${s}" style="left:0"><span class="tag" id="g${s}"></span>${snail(s)}</div></div></div>`).join('');
+
+let db,uid=null,seat=null,week=monday(),edit=null,shown=6,ok={},undo=null,tt,busy=false;
+const P={a:{name:'Jia'},b:{name:'Rumm'}};let R=[],T=[],G=[],aim=null,gedit=null;const LIMIT=3;
+try{seat=localStorage.getItem('snail-seat')}catch{}
+if(!['a','b'].includes(seat))seat=null;
+const nm=s=>P[s].name;
+const cur=()=>R[R.length-1]||{n:1,target:100};
+const scoreOf=(n,target)=>{const s={a:0,b:0};let w=null;T.filter(t=>t.status==='done'&&t.round===n).sort((x,y)=>x.doneAt-y.doneAt).forEach(t=>{s[t.to]+=t.pts;if(!w&&s[t.to]>=target)w=t.to});return{...s,w}};
+function toast(m,fn){const e=$('toast');e.firstChild.textContent=m;undo=fn;e.lastChild.hidden=!fn;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,6000)}
+$('toast').lastChild.onclick=()=>{$('toast').hidden=true;undo?.()};
+function note(m){$('note').textContent=m||'';$('note').hidden=!m}
+async function put(fn){if(busy)return false;busy=true;try{await fn();return true}catch(e){toast(e?.code==='invalid_argument'?'Not saved. You need Editor access to play, so ask for an Editor invite.':'That did not save. Check your connection and try again.');return false}finally{busy=false}}
+function party(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=['#ff6a55','#35b3bd','#ffe27a','#fffafa','#ee7391'];for(let i=0;i<36;i++){const e=document.createElement('div');e.className='bit';e.style.cssText=`left:${innerWidth/2}px;top:${innerHeight*.55}px;background:${c[i%5]}`;document.body.append(e);const x=(Math.random()-.5)*innerWidth*.9,y=-Math.random()*innerHeight*.5;e.animate([{transform:'none'},{transform:`translate(${x*.7}px,${y}px) rotate(300deg)`,offset:.4,easing:'ease-in'},{transform:`translate(${x}px,${innerHeight*.5}px) rotate(800deg)`,opacity:0}],{duration:1500+Math.random()*900}).onfinish=()=>e.remove()}const s=$('s'+seat);s.classList.add('hop');setTimeout(()=>s.classList.remove('hop'),1600)}
+
+function row(t,mine){const d=t.status==='done',c=t.to==='a'?'--ta':'--tb',old=t.week<monday()&&!d;
+return `<li class="t ${d?'done':''}" style="--c:var(${c})">${mine?`<button class="tick" data-do="${d?'undo':'done'}" data-id="${esc(t.id)}" aria-label="${d?'Mark not done':'Mark done'}: ${esc(t.text)}" ${d&&t.round!==cur().n?'disabled':''}>${d?TICK:''}</button>`:`<span class="tick" aria-hidden="true">${d?TICK:''}</span>`}<b><span>${esc(t.text)}</span><small>${t.goalText?`For the goal: ${esc(t.goalText)}<br>`:''}${d?'Done '+fmt(new Date(t.doneAt)):old?'From '+span(t.week):'Open'}</small></b><span class="pts" aria-label="${esc(t.pts)} points">${esc(t.pts)}</span>${mine?'':`<span class="act">${d?(t.round===cur().n?`<button data-do="back" data-id="${esc(t.id)}">Not quite, send it back</button>`:''):`<button data-do="edit" data-id="${esc(t.id)}">Edit</button><button data-do="del" data-id="${esc(t.id)}">Remove</button>`}</span>`}</li>`}
+function list(s,mine){const w=T.filter(t=>t.to===s&&t.week===week).sort((x,y)=>(x.status==='done')-(y.status==='done')||x.createdAt-y.createdAt);
+const old=week===monday()?T.filter(t=>t.to===s&&t.week<week&&t.status!=='done'):[];
+return [w,(w.length?`<ul>${w.map(t=>row(t,mine)).join('')}</ul>`:`<p class="empty">${mine?`Nothing from ${esc(nm(other(s)))} for this week yet.`:`${esc(nm(s))} has no tasks this week. `}</p>`)+(old.length?`<h3 class="older">Still open from before</h3><ul>${old.map(t=>row(t,mine)).join('')}</ul>`:'')]}
+const count=w=>w.length?`${w.filter(t=>t.status==='done').length} of ${w.length} done, ${w.filter(t=>t.status!=='done').reduce((n,t)=>n+t.pts,0)} points still up for grabs`:'No tasks yet';
+const setv=(e,v)=>{if(document.activeElement!==e)e.value=v};
+
+const PAGES=['this-week','add-tasks','goals','prizes','history'];
+const view=()=>{const h=location.hash.slice(1);return PAGES.includes(h)?h:'this-week'};
+function page(){const v=view();document.body.dataset.v=seat?v:'this-week';for(const e of document.querySelectorAll('[data-on]'))e.hidden=!e.dataset.on.split(' ').includes(v);for(const a of $('nav').children)a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+addEventListener('hashchange',()=>{page();draw();scrollTo(0,0)});
+function draw(){page();
+if(!(ok.r&&ok.t))return;
+const r=cur(),target=r.target||100,s=scoreOf(r.n,target);
+$('sub').textContent=`Jia and Rumm, round ${r.n}. First to ${target} gets the cake.`;
+for(const x of['a','b']){const p=Math.min(1,s[x]/target);$('s'+x).style.left=`calc((100% - 88px)*${p})`;const g=$('g'+x);g.textContent=`${nm(x)} ${s[x]}`;g.style.left=p*100+'%';g.style.transform=`translateX(${-p*100}%)`}
+$('join').hidden=!!seat;$('game').hidden=!seat;$('who').hidden=!seat;
+if(!seat){drawSeats();return}
+const me=seat,yo=other(me);
+$('who').innerHTML=`<span class="lg">Playing as </span>${nm(me)}. Switch`;
+$('win').hidden=!s.w;
+if(s.w){const pz=r[s.w==='a'?'prizeA':'prizeB'];$('winh').textContent=`${nm(s.w)} wins round ${r.n}!`;$('winp').textContent=pz?`The prize: ${pz}`:'No prize was set. Pick one on the Prizes page, then keep racing.';$('next').textContent=`Start round ${r.n+1}`}
+$('wk').textContent=week===monday()?'This week':week===shift(monday(),1)?'Next week':week===shift(monday(),-1)?'Last week':'Week view';$('wkd').textContent=span(week);$('now').disabled=week===monday();
+const [m,mh]=list(me,true),[t,th]=list(yo,false);
+$('mine').innerHTML=mh;$('theirs').innerHTML=th;$('mc').textContent=count(m);$('tc').textContent=count(t);
+$('mh').textContent='Your tasks';$('th').textContent=`Tasks for ${nm(yo)}`;$('txl').textContent=edit?'Edit task':`New task for ${nm(yo)}`;
+const full=t.length>=LIMIT,over=week<monday();$('add').hidden=(over||full)&&!edit;$('past').hidden=!$('add').hidden;
+$('past').textContent=over?'That week is over. Go to this week or a later one to add tasks.':`${nm(yo)} has all ${LIMIT} tasks for this week. Edit or remove one, or tap Next to plan the week after.`;
+$('left').textContent=`${Math.min(t.length,LIMIT)} of ${LIMIT} tasks given for this week.`;
+const ag=aim&&!edit&&!$('add').hidden&&G.find(g=>g.id===aim);$('from').hidden=!ag;if(ag)$('from').firstChild.textContent='For the goal: '+ag.text;
+goals(me,yo);$('go').textContent=`Add a task for ${nm(yo)}`;$('go').hidden=view()!=='this-week'||over||full;$('save').textContent=edit?'Save changes':'Give task';$('cancel').hidden=!edit;$('idea').hidden=!!edit;
+$('pla').textContent=`If ${nm('a')} wins`;$('plb').textContent=`If ${nm('b')} wins`;setv($('pa'),r.prizeA||'');setv($('pb'),r.prizeB||'');setv($('tg'),String(target));$('tg').disabled=!!s.w;
+hist()}
+
+function goals(me,yo){
+const of=s=>G.filter(g=>g.by===s).sort((x,y)=>!!x.got-!!y.got||x.createdAt-y.createdAt);
+const sub=g=>{const x=T.filter(t=>t.goal===g.id),d=x.filter(t=>t.status==='done').length;return (g.got?'Achieved. ':'')+(x.length?`${x.length} task${x.length===1?'':'s'} given, ${d} done`:'No tasks given for this yet')};
+const card=(g,mine)=>`<li class="goal ${g.got?'got':''}" style="--c:var(--t${g.by==='a'?'a':'b'})"><b>${esc(g.text)}</b><small>${sub(g)}</small>${mine?`<span class="act"><button data-g="got" data-id="${esc(g.id)}">${g.got?'Not achieved yet':'Mark achieved'}</button><button data-g="edit" data-id="${esc(g.id)}">Edit</button><button data-g="del" data-id="${esc(g.id)}">Remove</button></span>`:g.got?'':`<button class="use" data-g="use" data-id="${esc(g.id)}">Give a task for this</button>`}</li>`;
+const m=of(me),t=of(yo),open=t.filter(g=>!g.got),none=`<p class="empty">${nm(yo)} has not added any goals yet.</p>`;
+$('gs').textContent=`${nm(yo)} sees this list when choosing tasks for you.`;$('gth').textContent=`${nm(yo)}'s goals`;$('rh').textContent=`What ${nm(yo)} is aiming for`;
+$('gmine').innerHTML=m.length?`<ul>${m.map(g=>card(g,true)).join('')}</ul>`:'<p class="empty">Your list is empty. Add something you want to work on.</p>';
+$('gtheirs').innerHTML=t.length?`<ul>${t.map(g=>card(g,false)).join('')}</ul>`:none;
+$('ref').innerHTML=open.length?`<ul>${open.map(g=>card(g,false)).join('')}</ul>`:none;
+$('gl').textContent=gedit?'Edit goal':'What are you aiming for?';$('gsave').textContent=gedit?'Save changes':'Add goal';$('gcancel').hidden=!gedit}
+function hist(){
+const past=R.filter(r=>r.endedAt),done=T.filter(t=>t.status==='done');
+$('tot').innerHTML=['a','b'].map(s=>{const d=done.filter(t=>t.to===s),w=past.filter(r=>r.winner===s).length;return `<div style="--c:var(--t${s})">${esc(nm(s))}<strong>${d.reduce((n,t)=>n+t.pts,0)}</strong>points all time<br>${d.length} task${d.length===1?'':'s'} done, ${w} round${w===1?'':'s'} won</div>`}).join('');
+$('rounds').innerHTML=past.slice().reverse().map(r=>{const pz=r[r.winner==='a'?'prizeA':'prizeB'];return `<div><span><b>Round ${esc(r.n)}: ${esc(nm(r.winner))} won</b><br>${esc(nm('a'))} ${esc(r.scoreA)}, ${esc(nm('b'))} ${esc(r.scoreB)}. Ended ${fmt(new Date(r.endedAt))}${pz?`<br>Prize: ${esc(pz)}`:''}</span>${pz?(r.claimed?'<b>Prize delivered</b>':`<button data-claim="${esc(r.n)}">Mark prize delivered</button>`):''}</div>`}).join('');
+const q=$('q').value.trim().toLowerCase(),f=$('f').value;
+const L=T.filter(t=>(t.status==='done'||t.week<monday())&&(!f||t.to===f)&&(!q||t.text.toLowerCase().includes(q)));
+const ws=[...new Set(L.map(t=>t.week))].sort().reverse();
+$('more').hidden=ws.length<=shown;
+$('log').innerHTML=ws.slice(0,shown).map(w=>{const x=L.filter(t=>t.week===w).sort((p,q)=>(q.doneAt||0)-(p.doneAt||0)),sum=s=>x.filter(t=>t.to===s&&t.status==='done').reduce((n,t)=>n+t.pts,0);return `<div class="wkb"><header><h3>Week of ${fmt(day(w))} ${day(w).getFullYear()}</h3><span>${esc(nm('a'))} ${sum('a')}, ${esc(nm('b'))} ${sum('b')}</span></header>${x.map(t=>`<div class="log" style="--c:var(--${t.to})"><i></i><span>${esc(t.text)}<small>${esc(nm(t.to))}, ${t.status==='done'?`done ${fmt(new Date(t.doneAt))}, round ${esc(t.round)}`:'not done'}</small></span><b>${t.status==='done'?'+'+esc(t.pts):'0'}</b></div>`).join('')}</div>`}).join('')||`<p class="empty">${q||f?'Nothing matches.':'Finished tasks land here, week by week.'}</p>`}
+
+function drawSeats(){$('seats').innerHTML=['a','b'].map(s=>`<div class="seat">${snail(s)}<h3>${nm(s)}</h3><button data-me="${s}">I'm ${nm(s)}</button></div>`).join('')}
+async function sit(s){seat=s;try{localStorage.setItem('snail-seat',s)}catch{}if(uid)db.doc('devices/'+uid).set({seat:s}).catch(()=>{});note('');draw()}
+$('seats').onclick=e=>{const b=e.target.closest('[data-me]');if(b)sit(b.dataset.me)};
+$('who').onclick=()=>{seat=null;edit=aim=gedit=null;$('txt').value=$('gtxt').value='';try{localStorage.removeItem('snail-seat')}catch{}draw()};
+
+$('game').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.claim)return put(()=>db.doc('rounds/r'+b.dataset.claim).update({claimed:true}));
+if(b.dataset.g){const g=G.find(x=>x.id===b.dataset.id);if(!g)return;const d=db.doc('goals/'+g.id),k=b.dataset.g;
+if(k==='use'){if(T.filter(t=>t.to===g.by&&t.week===week).length>=LIMIT||week<monday()){location.hash='add-tasks';draw();return toast(week<monday()?'Pick this week or a later one first.':`${nm(g.by)} already has ${LIMIT} tasks for this week.`)}edit=null;aim=g.id;$('txt').value=g.text;location.hash='add-tasks';draw();scrollTo(0,0);$('txt').focus();return toast('Make it a clear task, then set the points.')}
+if(k==='got'&&await put(()=>d.update({got:g.got?null:Date.now()}))&&!g.got)return toast('Goal achieved. Well done!');
+if(k==='edit'){gedit=g.id;$('gtxt').value=g.text;draw();$('gtxt').focus()}
+if(k==='del'){const{id,...body}=g;if(await put(()=>d.delete())){if(gedit===id){gedit=null;$('gtxt').value=''}draw();toast('Goal removed.',()=>put(()=>db.doc('goals/'+id).set(body)))}}return}
+const t=T.find(x=>x.id===b.dataset.id);if(!t)return;const d=db.doc('tasks/'+t.id),k=b.dataset.do;
+if(k==='done'){if(await put(async()=>{const n=await roll();await d.update({status:'done',doneAt:Date.now(),round:n})})){party();toast(`+${t.pts} points. Go snail, go!`)}}
+if(k==='undo'||k==='back'){if(await put(()=>d.update({status:'open',doneAt:null,round:null})))toast(k==='back'?'Sent back. The points come off until it is done.':'Marked as not done.')}
+if(k==='edit'){aim=null;edit=t.id;$('txt').value=t.text;setP(t.pts);location.hash='add-tasks';draw();$('txt').focus()}
+if(k==='del'){const{id,...body}=t;if(await put(()=>d.delete())){if(edit===id){edit=null;$('txt').value=''}draw();toast('Task removed.',()=>put(()=>db.doc('tasks/'+id).set(body)))}}});
+function setP(p){$('pts').value=p;for(const c of $('chips').querySelectorAll('button'))c.setAttribute('aria-pressed',c.dataset.p===String(p))}
+$('chips').onclick=e=>{if(e.target.dataset.p)setP(e.target.dataset.p)};$('pts').oninput=()=>setP($('pts').value);
+$('idea').onclick=()=>{const i=IDEAS[Math.floor(Math.random()*IDEAS.length)];$('txt').value=i[0];setP(i[1])};
+$('unfrom').onclick=()=>{aim=null;draw()};
+$('cancel').onclick=()=>{edit=null;$('txt').value='';setP(10);draw()};
+$('add').onsubmit=async e=>{e.preventDefault();const text=$('txt').value.trim(),pts=Math.round(+$('pts').value);
+if(!text){$('txt').focus();return toast('Write the task first.')}if(!(pts>=1&&pts<=100)){$('pts').focus();return toast('Points can be 1 to 100.')}
+const id=edit;if(id&&T.find(t=>t.id===id)?.status==='done'){$('cancel').click();return toast('That one is already done, so it can no longer be edited.')}
+if(!id&&T.filter(t=>t.to===other(seat)&&t.week===week).length>=LIMIT)return toast(`${nm(other(seat))} already has ${LIMIT} tasks for this week.`);
+const g=!id&&aim&&G.find(x=>x.id===aim);
+if(await put(()=>id?db.doc('tasks/'+id).update({text,pts}):db.collection('tasks').add({text,pts,to:other(seat),by:seat,week,status:'open',createdAt:Date.now(),doneAt:null,round:null,...(g?{goal:g.id,goalText:g.text}:{})}))){edit=aim=null;$('txt').value='';setP(10);draw();toast(id?'Task updated.':`Sent to ${nm(other(seat))}.`)}};
+$('gf').onsubmit=async e=>{e.preventDefault();const text=$('gtxt').value.trim(),id=gedit;if(!text){$('gtxt').focus();return toast('Write the goal first.')}
+if(await put(()=>id?db.doc('goals/'+id).update({text}):db.collection('goals').add({text,by:seat,createdAt:Date.now(),got:null}))){gedit=null;$('gtxt').value='';draw();toast(id?'Goal updated.':'Goal added.')}};
+$('gcancel').onclick=()=>{gedit=null;$('gtxt').value='';draw()};
+$('prev').onclick=()=>{week=shift(week,-1);draw()};$('nxt').onclick=()=>{week=shift(week,1);draw()};$('now').onclick=()=>{week=monday();draw()};
+const saveR=x=>put(()=>{const r=cur();return R.length?db.doc('rounds/r'+r.n).update(x):db.doc('rounds/r1').set({n:1,target:100,startedAt:Date.now(),...x})}).then(g=>g&&toast('Saved.'));
+$('pa').onchange=()=>saveR({prizeA:$('pa').value.trim()});$('pb').onchange=()=>saveR({prizeB:$('pb').value.trim()});$('tg').onchange=()=>saveR({target:+$('tg').value});
+$('next').onclick=()=>put(async()=>{await roll();toast('New round. Set fresh prizes on the Prizes page.')});
+$('q').oninput=$('f').onchange=hist;$('more').onclick=()=>{shown+=12;hist()};
+
+// Close a won round and open the next one. Returns the round that new points belong to.
+async function roll(){const r=cur(),tg=r.target||100,s=scoreOf(r.n,tg);if(!s.w)return r.n;
+const end={endedAt:Date.now(),winner:s.w,scoreA:s.a,scoreB:s.b};
+if(R.length)await db.doc('rounds/r'+r.n).update(end);else await db.doc('rounds/r1').set({n:1,target:tg,...end});
+const nx=db.doc('rounds/r'+(r.n+1));if(!(await nx.get()).exists)await nx.set({n:r.n+1,target:tg,startedAt:Date.now()});return r.n+1}
+async function boot(st){
+if(st?.week){week=st.week;edit=st.edit||null;$('txt').value=st.text||'';aim=st.aim||null;gedit=st.gedit||null;$('gtxt').value=st.gtxt||''}setP(st?.pts||10);
+window.claude?.hot?.snapshot?.(()=>({week,edit,aim,gedit,gtxt:$('gtxt').value,text:$('txt').value,pts:$('pts').value}));
+const ext=window.SNAIL_EXTERNAL;if(ext)await ext;
+const slow=setTimeout(()=>note('Still trying to reach your saved race. Check your connection, and make sure you are signed in to Claude.'),10000);
+db=await window.claude?.use?.('db');
+if(!db){clearTimeout(slow);$('sub').textContent='Not connected';return note('Sign in to Claude with the invited email to load the race.')}
+const u=await claude.use('user');uid=await u?.id()??null;
+if(await u?.can('data.write')===false)note('You can look but not play yet. Ask for Editor access.');
+if(!seat&&uid)try{const d=await db.doc('devices/'+uid).get();if(d.exists)seat=d.data().seat}catch{}
+const fail=()=>{clearTimeout(slow);note('The connection dropped. Reopen this page to carry on.')};
+const sub=(c,k,fn)=>db.collection(c).onSnapshot(s=>{fn(s.docs.map(d=>({...d.data(),id:d.id})));if(!s.metadata.fromCache){ok[k]=1;if(ok.r&&ok.t){clearTimeout(slow);if($('note').textContent.startsWith('Still'))note('')}}draw()},fail);
+sub('goals','g',d=>G=d.filter(x=>x.text&&x.by));
+sub('rounds','r',d=>R=d.filter(x=>x.n).sort((x,y)=>x.n-y.n));
+sub('tasks','t',d=>T=d.filter(x=>x.text&&x.to).map(t=>({...t,pts:+t.pts||0})))}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+<script type="module" src="store.js"></script></body></html>
