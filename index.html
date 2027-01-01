@@ -117,7 +117,7 @@ li.t.done b span{text-decoration:line-through;text-decoration-thickness:2px}
 </div>
 <div class="two" data-on="goals">
 <div class="col"><h2>Your goals</h2><p class="soft" id="gs"></p>
-<form class="gf" id="gf"><label for="gtxt" id="gl">What are you aiming for?</label><input id="gtxt" maxlength="140" autocomplete="off" placeholder="Run 5 km without stopping"><div class="row"><button id="gsave">Add goal</button><button type="button" class="q" id="gcancel" hidden>Cancel</button></div></form><div id="gmine"></div></div>
+<form class="gf" id="gf"><label for="gtxt" id="gl">What are you aiming for?</label><input id="gtxt" maxlength="140" autocomplete="off" placeholder="Run 5 km without stopping"><label for="gpts">Points you think it deserves (optional)</label><input id="gpts" type="number" min="1" max="100" inputmode="numeric" placeholder="15"><div class="row"><button id="gsave">Add goal</button><button type="button" class="q" id="gcancel" hidden>Cancel</button></div></form><div id="gmine"></div></div>
 <div class="col"><h2 id="gth"></h2><p class="soft">Use these as ideas for the tasks you give.</p><div id="gtheirs"></div></div>
 </div>
 
@@ -169,8 +169,15 @@ h2{font-size:24px}.col{padding:18px 16px;border-radius:24px}.two{gap:14px}
 </style>
 <section data-on="history"><h2>History</h2><div class="tot" id="tot"></div><div class="rounds" id="rounds"></div>
 <div class="find"><input id="q" type="search" placeholder="Search past tasks" aria-label="Search past tasks"><select id="f" aria-label="Filter by player"><option value="">Everyone</option><option value="a">Jia</option><option value="b">Rumm</option></select></div>
-<div id="log"></div><button class="q" id="more" hidden>Show older weeks</button></section>
+<div id="log"></div><button class="q" id="more" hidden>Show older weeks</button><p style="margin-top:20px"><button id="bk" hidden>Download backup</button></p></section>
 </div></main>
+<style>
+dialog{border:0;border-radius:28px;padding:24px;background:var(--card);color:var(--ink);width:min(380px,calc(100vw - 32px))}
+dialog::backdrop{background:#2a0a1ecc}dialog form{display:grid;gap:14px}
+.ask{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--sun);color:#4b1232;border-radius:16px;padding:8px 8px 8px 14px;font-weight:700;margin-top:4px}
+.ask button{background:#4b1232;color:#fff;padding:6px 14px}.ask button.q{background:none;color:#4b1232;box-shadow:inset 0 0 0 2px #4b1232}
+</style>
+<dialog id="sd" aria-labelledby="sdh"><form id="sf"><h2 id="sdh">Suggest points</h2><p class="soft" id="sdt"></p><label for="spts"><b>How many points is it worth?</b></label><input id="spts" type="number" min="1" max="100" inputmode="numeric"><div class="row"><button>Send</button><button type="button" class="q" id="sdx">Cancel</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
 
 <script>window.SNAIL_EXTERNAL=new Promise(r=>window.SNAIL_GO=r)</script>
@@ -190,7 +197,7 @@ const snail=s=>{const [c,d,l]=s==='a'?['#ff6a55','#dd4638','#ffb3a4']:['#35b3bd'
 $('lanes').innerHTML=['a','b'].map(s=>`<div class="lane"><div class="run">${[...Array(11)].map((_,i)=>`<i style="left:calc((100% - 10px)*${i/10})"></i>`).join('')}<div class="snail" id="s${s}" style="left:0"><span class="tag" id="g${s}"></span>${snail(s)}</div></div></div>`).join('');
 
 let db,uid=null,seat=null,week=monday(),edit=null,shown=6,ok={},undo=null,tt,busy=false;
-const P={a:{name:'Jia'},b:{name:'Rumm'}};let R=[],T=[],G=[],aim=null,gedit=null;const LIMIT=3;
+const P={a:{name:'Jia'},b:{name:'Rumm'}};let R=[],T=[],G=[],aim=null,gedit=null,ask=null,X=[];const LIMIT=3;
 try{seat=localStorage.getItem('snail-seat')}catch{}
 if(!['a','b'].includes(seat))seat=null;
 const nm=s=>P[s].name;
@@ -203,7 +210,7 @@ async function put(fn){if(busy)return false;busy=true;try{await fn();return true
 function party(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=['#ff6a55','#35b3bd','#ffe27a','#fffafa','#ee7391'];for(let i=0;i<36;i++){const e=document.createElement('div');e.className='bit';e.style.cssText=`left:${innerWidth/2}px;top:${innerHeight*.55}px;background:${c[i%5]}`;document.body.append(e);const x=(Math.random()-.5)*innerWidth*.9,y=-Math.random()*innerHeight*.5;e.animate([{transform:'none'},{transform:`translate(${x*.7}px,${y}px) rotate(300deg)`,offset:.4,easing:'ease-in'},{transform:`translate(${x}px,${innerHeight*.5}px) rotate(800deg)`,opacity:0}],{duration:1500+Math.random()*900}).onfinish=()=>e.remove()}const s=$('s'+seat);s.classList.add('hop');setTimeout(()=>s.classList.remove('hop'),1600)}
 
 function row(t,mine){const d=t.status==='done',c=t.to==='a'?'--ta':'--tb',old=t.week<monday()&&!d;
-return `<li class="t ${d?'done':''}" style="--c:var(${c})">${mine?`<button class="tick" data-do="${d?'undo':'done'}" data-id="${esc(t.id)}" aria-label="${d?'Mark not done':'Mark done'}: ${esc(t.text)}" ${d&&t.round!==cur().n?'disabled':''}>${d?TICK:''}</button>`:`<span class="tick" aria-hidden="true">${d?TICK:''}</span>`}<b><span>${esc(t.text)}</span><small>${t.goalText?`For the goal: ${esc(t.goalText)}<br>`:''}${d?'Done '+fmt(new Date(t.doneAt)):old?'From '+span(t.week):'Open'}</small></b><span class="pts" aria-label="${esc(t.pts)} points">${esc(t.pts)}</span>${mine?'':`<span class="act">${d?(t.round===cur().n?`<button data-do="back" data-id="${esc(t.id)}">Not quite, send it back</button>`:''):`<button data-do="edit" data-id="${esc(t.id)}">Edit</button><button data-do="del" data-id="${esc(t.id)}">Remove</button>`}</span>`}</li>`}
+return `<li class="t ${d?'done':''}" style="--c:var(${c})">${mine?`<button class="tick" data-do="${d?'undo':'done'}" data-id="${esc(t.id)}" aria-label="${d?'Mark not done':'Mark done'}: ${esc(t.text)}" ${d&&t.round!==cur().n?'disabled':''}>${d?TICK:''}</button>`:`<span class="tick" aria-hidden="true">${d?TICK:''}</span>`}<b><span>${esc(t.text)}</span><small>${t.goalText?`For the goal: ${esc(t.goalText)}<br>`:''}${d?'Done '+fmt(new Date(t.doneAt)):old?'From '+span(t.week):'Open'}</small></b><span class="pts" aria-label="${esc(t.pts)} points">${esc(t.pts)}</span>${mine?(d?'':`<span class="act"><button data-do="ask" data-id="${esc(t.id)}">${t.want?`You suggested ${esc(t.want)} points. Change`:'Suggest points'}</button></span>`):`<span class="act">${d?(t.round===cur().n?`<button data-do="back" data-id="${esc(t.id)}">Not quite, send it back</button>`:''):`<button data-do="edit" data-id="${esc(t.id)}">Edit</button><button data-do="del" data-id="${esc(t.id)}">Remove</button>`}</span>${!d&&t.want?`<span class="ask"><span>${esc(nm(t.to))} suggests ${esc(t.want)} points</span><span class="row"><button data-do="yes" data-id="${esc(t.id)}">Change to ${esc(t.want)}</button><button class="q" data-do="no" data-id="${esc(t.id)}">Keep ${esc(t.pts)}</button></span></span>`:''}`}</li>`}
 function list(s,mine){const w=T.filter(t=>t.to===s&&t.week===week).sort((x,y)=>(x.status==='done')-(y.status==='done')||x.createdAt-y.createdAt);
 const old=week===monday()?T.filter(t=>t.to===s&&t.week<week&&t.status!=='done'):[];
 return [w,(w.length?`<ul>${w.map(t=>row(t,mine)).join('')}</ul>`:`<p class="empty">${mine?`Nothing from ${esc(nm(other(s)))} for this week yet.`:`${esc(nm(s))} has no tasks this week. `}</p>`)+(old.length?`<h3 class="older">Still open from before</h3><ul>${old.map(t=>row(t,mine)).join('')}</ul>`:'')]}
@@ -240,7 +247,7 @@ hist()}
 function goals(me,yo){
 const of=s=>G.filter(g=>g.by===s).sort((x,y)=>!!x.got-!!y.got||x.createdAt-y.createdAt);
 const sub=g=>{const x=T.filter(t=>t.goal===g.id),d=x.filter(t=>t.status==='done').length;return (g.got?'Achieved. ':'')+(x.length?`${x.length} task${x.length===1?'':'s'} given, ${d} done`:'No tasks given for this yet')};
-const card=(g,mine)=>`<li class="goal ${g.got?'got':''}" style="--c:var(--t${g.by==='a'?'a':'b'})"><b>${esc(g.text)}</b><small>${sub(g)}</small>${mine?`<span class="act"><button data-g="got" data-id="${esc(g.id)}">${g.got?'Not achieved yet':'Mark achieved'}</button><button data-g="edit" data-id="${esc(g.id)}">Edit</button><button data-g="del" data-id="${esc(g.id)}">Remove</button></span>`:g.got?'':`<button class="use" data-g="use" data-id="${esc(g.id)}">Give a task for this</button>`}</li>`;
+const card=(g,mine)=>`<li class="goal ${g.got?'got':''}" style="--c:var(--t${g.by==='a'?'a':'b'})"><b>${esc(g.text)}</b><small>${g.pts?`Suggested: ${esc(g.pts)} points. `:''}${sub(g)}</small>${mine?`<span class="act"><button data-g="got" data-id="${esc(g.id)}">${g.got?'Not achieved yet':'Mark achieved'}</button><button data-g="edit" data-id="${esc(g.id)}">Edit</button><button data-g="del" data-id="${esc(g.id)}">Remove</button></span>`:g.got?'':`<button class="use" data-g="use" data-id="${esc(g.id)}">Give a task for this</button>`}</li>`;
 const m=of(me),t=of(yo),open=t.filter(g=>!g.got),none=`<p class="empty">${nm(yo)} has not added any goals yet.</p>`;
 $('gs').textContent=`${nm(yo)} sees this list when choosing tasks for you.`;$('gth').textContent=`${nm(yo)}'s goals`;$('rh').textContent=`What ${nm(yo)} is aiming for`;
 $('gmine').innerHTML=m.length?`<ul>${m.map(g=>card(g,true)).join('')}</ul>`:'<p class="empty">Your list is empty. Add something you want to work on.</p>';
@@ -252,28 +259,31 @@ const past=R.filter(r=>r.endedAt),done=T.filter(t=>t.status==='done');
 $('tot').innerHTML=['a','b'].map(s=>{const d=done.filter(t=>t.to===s),w=past.filter(r=>r.winner===s).length;return `<div style="--c:var(--t${s})">${esc(nm(s))}<strong>${d.reduce((n,t)=>n+t.pts,0)}</strong>points all time<br>${d.length} task${d.length===1?'':'s'} done, ${w} round${w===1?'':'s'} won</div>`}).join('');
 $('rounds').innerHTML=past.slice().reverse().map(r=>{const pz=r[r.winner==='a'?'prizeA':'prizeB'];return `<div><span><b>Round ${esc(r.n)}: ${esc(nm(r.winner))} won</b><br>${esc(nm('a'))} ${esc(r.scoreA)}, ${esc(nm('b'))} ${esc(r.scoreB)}. Ended ${fmt(new Date(r.endedAt))}${pz?`<br>Prize: ${esc(pz)}`:''}</span>${pz?(r.claimed?'<b>Prize delivered</b>':`<button data-claim="${esc(r.n)}">Mark prize delivered</button>`):''}</div>`}).join('');
 const q=$('q').value.trim().toLowerCase(),f=$('f').value;
-const L=T.filter(t=>(t.status==='done'||t.week<monday())&&(!f||t.to===f)&&(!q||t.text.toLowerCase().includes(q)));
+const L=[...T,...X].filter(t=>(t.status!=='open'||t.week<monday())&&(!f||t.to===f)&&(!q||t.text.toLowerCase().includes(q)));
 const ws=[...new Set(L.map(t=>t.week))].sort().reverse();
 $('more').hidden=ws.length<=shown;
-$('log').innerHTML=ws.slice(0,shown).map(w=>{const x=L.filter(t=>t.week===w).sort((p,q)=>(q.doneAt||0)-(p.doneAt||0)),sum=s=>x.filter(t=>t.to===s&&t.status==='done').reduce((n,t)=>n+t.pts,0);return `<div class="wkb"><header><h3>Week of ${fmt(day(w))} ${day(w).getFullYear()}</h3><span>${esc(nm('a'))} ${sum('a')}, ${esc(nm('b'))} ${sum('b')}</span></header>${x.map(t=>`<div class="log" style="--c:var(--${t.to})"><i></i><span>${esc(t.text)}<small>${esc(nm(t.to))}, ${t.status==='done'?`done ${fmt(new Date(t.doneAt))}, round ${esc(t.round)}`:'not done'}</small></span><b>${t.status==='done'?'+'+esc(t.pts):'0'}</b></div>`).join('')}</div>`}).join('')||`<p class="empty">${q||f?'Nothing matches.':'Finished tasks land here, week by week.'}</p>`}
+$('log').innerHTML=ws.slice(0,shown).map(w=>{const x=L.filter(t=>t.week===w).sort((p,q)=>(q.doneAt||0)-(p.doneAt||0)),sum=s=>x.filter(t=>t.to===s&&t.status==='done').reduce((n,t)=>n+t.pts,0);return `<div class="wkb"><header><h3>Week of ${fmt(day(w))} ${day(w).getFullYear()}</h3><span>${esc(nm('a'))} ${sum('a')}, ${esc(nm('b'))} ${sum('b')}</span></header>${x.map(t=>`<div class="log" style="--c:var(--${t.to})"><i></i><span>${esc(t.text)}<small>${esc(nm(t.to))}, ${t.status==='done'?`done ${fmt(new Date(t.doneAt))}, round ${esc(t.round)}`:t.status==='removed'?`removed ${fmt(new Date(t.removedAt))}, was worth ${esc(t.pts)}`:'not done'}</small></span><b>${t.status==='done'?'+'+esc(t.pts):'0'}</b></div>`).join('')}</div>`}).join('')||`<p class="empty">${q||f?'Nothing matches.':'Finished tasks land here, week by week.'}</p>`}
 
 function drawSeats(){$('seats').innerHTML=['a','b'].map(s=>`<div class="seat">${snail(s)}<h3>${nm(s)}</h3><button data-me="${s}">I'm ${nm(s)}</button></div>`).join('')}
 async function sit(s){seat=s;try{localStorage.setItem('snail-seat',s)}catch{}if(uid)db.doc('devices/'+uid).set({seat:s}).catch(()=>{});note('');draw()}
 $('seats').onclick=e=>{const b=e.target.closest('[data-me]');if(b)sit(b.dataset.me)};
-$('who').onclick=()=>{seat=null;edit=aim=gedit=null;$('txt').value=$('gtxt').value='';try{localStorage.removeItem('snail-seat')}catch{}draw()};
+$('who').onclick=()=>{seat=null;edit=aim=gedit=null;$('txt').value=$('gtxt').value=$('gpts').value='';try{localStorage.removeItem('snail-seat')}catch{}draw()};
 
 $('game').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
 if(b.dataset.claim)return put(()=>db.doc('rounds/r'+b.dataset.claim).update({claimed:true}));
 if(b.dataset.g){const g=G.find(x=>x.id===b.dataset.id);if(!g)return;const d=db.doc('goals/'+g.id),k=b.dataset.g;
-if(k==='use'){if(T.filter(t=>t.to===g.by&&t.week===week).length>=LIMIT||week<monday()){location.hash='add-tasks';draw();return toast(week<monday()?'Pick this week or a later one first.':`${nm(g.by)} already has ${LIMIT} tasks for this week.`)}edit=null;aim=g.id;$('txt').value=g.text;location.hash='add-tasks';draw();scrollTo(0,0);$('txt').focus();return toast('Make it a clear task, then set the points.')}
+if(k==='use'){if(T.filter(t=>t.to===g.by&&t.week===week).length>=LIMIT||week<monday()){location.hash='add-tasks';draw();return toast(week<monday()?'Pick this week or a later one first.':`${nm(g.by)} already has ${LIMIT} tasks for this week.`)}edit=null;aim=g.id;$('txt').value=g.text;if(g.pts)setP(g.pts);location.hash='add-tasks';draw();scrollTo(0,0);$('txt').focus();return toast('Make it a clear task, then set the points.')}
 if(k==='got'&&await put(()=>d.update({got:g.got?null:Date.now()}))&&!g.got)return toast('Goal achieved. Well done!');
-if(k==='edit'){gedit=g.id;$('gtxt').value=g.text;draw();$('gtxt').focus()}
-if(k==='del'){const{id,...body}=g;if(await put(()=>d.delete())){if(gedit===id){gedit=null;$('gtxt').value=''}draw();toast('Goal removed.',()=>put(()=>db.doc('goals/'+id).set(body)))}}return}
+if(k==='edit'){gedit=g.id;$('gtxt').value=g.text;$('gpts').value=g.pts||'';draw();$('gtxt').focus()}
+if(k==='del'){const{id,...body}=g;if(await put(()=>d.delete())){if(gedit===id){gedit=null;$('gtxt').value=$('gpts').value=''}draw();toast('Goal removed.',()=>put(()=>db.doc('goals/'+id).set(body)))}}return}
 const t=T.find(x=>x.id===b.dataset.id);if(!t)return;const d=db.doc('tasks/'+t.id),k=b.dataset.do;
 if(k==='done'){if(await put(async()=>{const n=await roll();await d.update({status:'done',doneAt:Date.now(),round:n})})){party();toast(`+${t.pts} points. Go snail, go!`)}}
 if(k==='undo'||k==='back'){if(await put(()=>d.update({status:'open',doneAt:null,round:null})))toast(k==='back'?'Sent back. The points come off until it is done.':'Marked as not done.')}
+if(k==='ask'){ask=t.id;$('sdt').textContent=`${t.text}. ${nm(other(seat))} gave it ${t.pts} and decides whether to change it.`;$('spts').value=t.want||t.pts;$('sd').showModal();$('spts').select()}
+if(k==='yes'&&await put(()=>d.update({pts:t.want,want:null})))toast(`Changed to ${t.want} points.`);
+if(k==='no'&&await put(()=>d.update({want:null})))toast(`Kept at ${t.pts} points.`);
 if(k==='edit'){aim=null;edit=t.id;$('txt').value=t.text;setP(t.pts);location.hash='add-tasks';draw();$('txt').focus()}
-if(k==='del'){const{id,...body}=t;if(await put(()=>d.delete())){if(edit===id){edit=null;$('txt').value=''}draw();toast('Task removed.',()=>put(()=>db.doc('tasks/'+id).set(body)))}}});
+if(k==='del'&&await put(()=>d.update({status:'removed',removedAt:Date.now(),want:null}))){if(edit===t.id){edit=null;$('txt').value=''}draw();toast('Task removed. It stays in History.',()=>put(()=>d.update({status:'open',removedAt:null})))}});
 function setP(p){$('pts').value=p;for(const c of $('chips').querySelectorAll('button'))c.setAttribute('aria-pressed',c.dataset.p===String(p))}
 $('chips').onclick=e=>{if(e.target.dataset.p)setP(e.target.dataset.p)};$('pts').oninput=()=>setP($('pts').value);
 $('idea').onclick=()=>{const i=IDEAS[Math.floor(Math.random()*IDEAS.length)];$('txt').value=i[0];setP(i[1])};
@@ -284,14 +294,26 @@ if(!text){$('txt').focus();return toast('Write the task first.')}if(!(pts>=1&&pt
 const id=edit;if(id&&T.find(t=>t.id===id)?.status==='done'){$('cancel').click();return toast('That one is already done, so it can no longer be edited.')}
 if(!id&&T.filter(t=>t.to===other(seat)&&t.week===week).length>=LIMIT)return toast(`${nm(other(seat))} already has ${LIMIT} tasks for this week.`);
 const g=!id&&aim&&G.find(x=>x.id===aim);
-if(await put(()=>id?db.doc('tasks/'+id).update({text,pts}):db.collection('tasks').add({text,pts,to:other(seat),by:seat,week,status:'open',createdAt:Date.now(),doneAt:null,round:null,...(g?{goal:g.id,goalText:g.text}:{})}))){edit=aim=null;$('txt').value='';setP(10);draw();toast(id?'Task updated.':`Sent to ${nm(other(seat))}.`)}};
+if(await put(()=>id?db.doc('tasks/'+id).update({text,pts,want:null}):db.collection('tasks').add({text,pts,to:other(seat),by:seat,week,status:'open',createdAt:Date.now(),doneAt:null,round:null,...(g?{goal:g.id,goalText:g.text}:{})}))){edit=aim=null;$('txt').value='';setP(10);draw();toast(id?'Task updated.':`Sent to ${nm(other(seat))}.`)}};
+$('sdx').onclick=()=>$('sd').close();
+$('sf').onsubmit=async e=>{e.preventDefault();const n=Math.round(+$('spts').value),t=T.find(x=>x.id===ask);if(!(n>=1&&n<=100)){$('spts').focus();return}
+$('sd').close();if(!t||t.status==='done')return toast('That task is no longer open.');
+if(await put(()=>db.doc('tasks/'+t.id).update({want:n===t.pts?null:n})))toast(n===t.pts?'That is what it is worth already.':`Suggestion sent to ${nm(other(seat))}.`)};
 $('gf').onsubmit=async e=>{e.preventDefault();const text=$('gtxt').value.trim(),id=gedit;if(!text){$('gtxt').focus();return toast('Write the goal first.')}
-if(await put(()=>id?db.doc('goals/'+id).update({text}):db.collection('goals').add({text,by:seat,createdAt:Date.now(),got:null}))){gedit=null;$('gtxt').value='';draw();toast(id?'Goal updated.':'Goal added.')}};
-$('gcancel').onclick=()=>{gedit=null;$('gtxt').value='';draw()};
+const gp=$('gpts').value===''?null:Math.round(+$('gpts').value);if(gp!==null&&!(gp>=1&&gp<=100)){$('gpts').focus();return toast('Points can be 1 to 100.')}
+if(await put(()=>id?db.doc('goals/'+id).update({text,pts:gp}):db.collection('goals').add({text,pts:gp,by:seat,createdAt:Date.now(),got:null}))){gedit=null;$('gtxt').value=$('gpts').value='';draw();toast(id?'Goal updated.':'Goal added.')}};
+$('gcancel').onclick=()=>{gedit=null;$('gtxt').value=$('gpts').value='';draw()};
 $('prev').onclick=()=>{week=shift(week,-1);draw()};$('nxt').onclick=()=>{week=shift(week,1);draw()};$('now').onclick=()=>{week=monday();draw()};
 const saveR=x=>put(()=>{const r=cur();return R.length?db.doc('rounds/r'+r.n).update(x):db.doc('rounds/r1').set({n:1,target:100,startedAt:Date.now(),...x})}).then(g=>g&&toast('Saved.'));
 $('pa').onchange=()=>saveR({prizeA:$('pa').value.trim()});$('pb').onchange=()=>saveR({prizeB:$('pb').value.trim()});$('tg').onchange=()=>saveR({target:+$('tg').value});
 $('next').onclick=()=>put(async()=>{await roll();toast('New round. Set fresh prizes on the Prizes page.')});
+$('bk').hidden=!window.SNAIL_EXTERNAL;
+$('bk').onclick=()=>{const dt=n=>n?iso(new Date(n)):'',cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+const rows=[['Type','Person','What','Points','Status','Week starting','Date','Round','Goal'],
+...[...T,...X].sort((a,b)=>a.createdAt-b.createdAt).map(t=>['Task',nm(t.to),t.text,t.pts,t.status,t.week,dt(t.doneAt||t.removedAt||t.createdAt),t.round,t.goalText]),
+...G.map(g=>['Goal',nm(g.by),g.text,g.pts,g.got?'achieved':'open','',dt(g.got||g.createdAt),'','']),
+...R.map(r=>['Round',r.winner?nm(r.winner):'',`Prize if Jia wins: ${r.prizeA||'not set'}. Prize if Rumm wins: ${r.prizeB||'not set'}.`,r.winner?`${r.scoreA} to ${r.scoreB}`:'',r.winner?(r.claimed?'won, prize delivered':'won'):'in progress','',dt(r.endedAt||r.startedAt),r.n,''])];
+const u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=`snailmates-backup-${iso(new Date())}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Backup downloaded. It opens in Excel or Google Sheets.')};
 $('q').oninput=$('f').onchange=hist;$('more').onclick=()=>{shown+=12;hist()};
 
 // Close a won round and open the next one. Returns the round that new points belong to.
@@ -300,8 +322,8 @@ const end={endedAt:Date.now(),winner:s.w,scoreA:s.a,scoreB:s.b};
 if(R.length)await db.doc('rounds/r'+r.n).update(end);else await db.doc('rounds/r1').set({n:1,target:tg,...end});
 const nx=db.doc('rounds/r'+(r.n+1));if(!(await nx.get()).exists)await nx.set({n:r.n+1,target:tg,startedAt:Date.now()});return r.n+1}
 async function boot(st){
-if(st?.week){week=st.week;edit=st.edit||null;$('txt').value=st.text||'';aim=st.aim||null;gedit=st.gedit||null;$('gtxt').value=st.gtxt||''}setP(st?.pts||10);
-window.claude?.hot?.snapshot?.(()=>({week,edit,aim,gedit,gtxt:$('gtxt').value,text:$('txt').value,pts:$('pts').value}));
+if(st?.week){week=st.week;edit=st.edit||null;$('txt').value=st.text||'';aim=st.aim||null;gedit=st.gedit||null;$('gtxt').value=st.gtxt||'';$('gpts').value=st.gpts||''}setP(st?.pts||10);
+window.claude?.hot?.snapshot?.(()=>({week,edit,aim,gedit,gtxt:$('gtxt').value,gpts:$('gpts').value,text:$('txt').value,pts:$('pts').value}));
 const ext=window.SNAIL_EXTERNAL;if(ext)await ext;
 const slow=setTimeout(()=>note('Still trying to reach your saved race. Check your connection, and make sure you are signed in to Claude.'),10000);
 db=await window.claude?.use?.('db');
@@ -313,7 +335,7 @@ const fail=()=>{clearTimeout(slow);note('The connection dropped. Reopen this pag
 const sub=(c,k,fn)=>db.collection(c).onSnapshot(s=>{fn(s.docs.map(d=>({...d.data(),id:d.id})));if(!s.metadata.fromCache){ok[k]=1;if(ok.r&&ok.t){clearTimeout(slow);if($('note').textContent.startsWith('Still'))note('')}}draw()},fail);
 sub('goals','g',d=>G=d.filter(x=>x.text&&x.by));
 sub('rounds','r',d=>R=d.filter(x=>x.n).sort((x,y)=>x.n-y.n));
-sub('tasks','t',d=>T=d.filter(x=>x.text&&x.to).map(t=>({...t,pts:+t.pts||0})))}
+sub('tasks','t',d=>{const all=d.filter(x=>x.text&&x.to).map(t=>({...t,pts:+t.pts||0}));T=all.filter(t=>t.status!=='removed');X=all.filter(t=>t.status==='removed')})}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }
 </script>
